@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instant Cash Giveaway | Spin & Win Real Dollars</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #06100a;
+            --panel: #0d2216;
+            --cash-green: #00e676;
+            --dark-green: #00a244;
+            --gold: #ffd700;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0f3d23, var(--bg));
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .main-card {
+            max-width: 480px;
+            width: 100%;
+            background: var(--panel);
+            border-radius: 24px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 30px rgba(0, 230, 118, 0.15);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--gold), var(--cash-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #a2bcae;
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        /* --- SPIN WHEEL SYSTEM --- */
+        .wheel-box {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 25px auto;
+        }
+
+        /* Top Pointer Indicator */
+        .wheel-arrow {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid var(--gold);
+            z-index: 10;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+        }
+
+        /* The Pure HTML5 Canvas Wheel */
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(0, 230, 118, 0.3), inset 0 0 20px rgba(0,0,0,0.8);
+            border: 6px solid #113821;
+        }
+
+        /* Center Spin Button with Gold Theme */
+        .core-spin-btn {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 65px; height: 65px;
+            background: var(--gold);
+            color: #000;
+            border-radius: 50%;
+            border: 4px solid var(--panel);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--gold), 0 0 30px rgba(0, 230, 118, 0.5);
+            z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.1s ease;
+        }
+
+        .core-spin-btn:active {
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        /* --- PRE-LOCKED DOLLAR WINNING POPUP --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4, 10, 6, 0.93);
+            z-index: 100;
+            align-items: center; justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-body {
+            background: #0d2618;
+            max-width: 380px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            border: 2px solid var(--cash-green);
+            box-shadow: 0 0 40px rgba(0, 230, 118, 0.3);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-body i.prize-icon {
+            font-size: 4rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .modal-body h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .modal-body p {
+            color: #cbdad1;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* Monetag Link Button Styled with Cash Green Energy */
+        .claim-reward-btn {
+            display: block;
+            background: linear-gradient(90deg, var(--cash-green), var(--dark-green));
+            color: #000;
+            padding: 14px 25px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .claim-reward-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(0, 230, 118, 0.6);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <h1>Mega Cash Spin</h1>
+        <p class="subtitle">Spin the lucky wheel to win real cash prizes directly to your wallet!</p>
+
+        <div class="wheel-box">
+            <div class="wheel-arrow"></div>
+            <button class="core-spin-btn" id="spinAction">SPIN</button>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <p style="font-size: 0.75rem; color: #5a7a67;"><i class="fa-solid fa-circle-check" style="color: var(--cash-green);"></i> Only 1 Spin allowed per IP Address</p>
+    </div>
+
+    <div class="modal-overlay" id="winnerModal">
+        <div class="modal-body">
+            <i class="fa-solid fa-money-bill-trend-up prize-icon"></i>
+            <h2>CONGRATULATIONS!</h2>
+            <p>You hit the Grand Prize!<br>You have won <b style="color:var(--gold); font-size:1.2rem;">$100.00 USD Cash</b></p>
+            
+            <a href="https://omg10.com/4/11042264" class="claim-reward-btn" target="_blank" id="claimAction">
+                Withdraw Cash Now <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinAction');
+        const modal = document.getElementById('winnerModal');
+
+        // ඩොලර් ත්‍යාග ලැයිස්තුව
+        const prizes = [
+            "$10 Cash", "$25 Cash", "Try Again", 
+            "$100 CASH", "$5 Cash", "No Prize"
+        ];
+        
+        // ඩොලර් සයිට් එකකට ගැලපෙන කොළ සහ කළු පාටවල්
+        const colors = ["#0d2216", "#00e676", "#0d2216", "#ffd700", "#0d2216", "#00a244"];
+        const numSlices = prizes.length;
+        const sliceAngle = (2 * Math.PI) / numSlices;
+        let currentRotation = 0;
+
+        function drawWheel() {
+            ctx.clearRect(0,0,400,400);
+            for (let i = 0; i < numSlices; i++) {
+                const angle = i * sliceAngle + currentRotation;
+                
+                ctx.beginPath();
+                ctx.fillStyle = colors[i];
+                ctx.moveTo(200, 200);
+                ctx.arc(200, 200, 190, angle, angle + sliceAngle);
+                ctx.lineTo(200, 200);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,0.05)";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(200, 200);
+                ctx.rotate(angle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                // $100 එක රන්වන් පාටින් දිලිසෙන්න හදලා තියෙනවා
+                ctx.fillStyle = (prizes[i] === "$100 CASH") ? "#000000" : "#ffffff";
+                ctx.font = "bold 14px 'Montserrat', sans-serif";
+                ctx.fillText(prizes[i], 165, 5);
+                ctx.restore();
+            }
+        }
+
+        drawWheel();
+
+        let isSpinning = false;
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            // Rigged: හැමතිස්සෙම "$100 CASH" (Index 3) ළඟ නතර වේ
+            const targetSlice = 3; 
+            const targetAngle = (targetSlice * sliceAngle) + (sliceAngle / 2);
+            
+            const extraRotations = 8 * 2 * Math.PI; 
+            const finalRotation = extraRotations + (3.5 * Math.PI - targetAngle);
+
+            let startTime = null;
+            const duration = 5000; 
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const easeOutValue = 1 - Math.pow(1 - progress, 3);
+                currentRotation = finalRotation * easeOutValue;
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // කොළ සහ රන්වන් පාට කැබලි විසිවෙන ලස්සන Confetti එකක්
+                    confetti({ 
+                        particleCount: 150, 
+                        spread: 75, 
+                        colors: ['#00e676', '#ffd700', '#ffffff'],
+                        origin: { y: 0.6 } 
+                    });
+                    
+                    setTimeout(() => {
+                        modal.style.display = 'flex';
+                    }, 800);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        });
+    </script>
+
+</body>
+</html>
